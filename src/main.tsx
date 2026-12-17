@@ -17,7 +17,6 @@ import {
   Users,
   LogOut,
   ChevronDown,
-  ArrowUpRight,
   Plus,
   Search,
   PanelLeftClose,
@@ -59,10 +58,6 @@ import {
   allData,
   empty,
   roles,
-  demoProfile,
-  getDemo,
-  resetDemo,
-  demoRpc,
   money,
   integer,
   day,
@@ -319,14 +314,12 @@ function ThemeToggle({
 }
 
 function Login({
-  onDemo,
   onLogin,
   error,
   busy,
   theme,
   onToggleTheme,
 }: {
-  onDemo: () => void;
   onLogin: (email: string, pw: string) => void;
   error: string;
   busy: boolean;
@@ -413,16 +406,6 @@ function Login({
               {busy ? "Signing in…" : "Sign in"} <ArrowRight size={17} />
             </Button>
           </form>
-          <div className="or">
-            <span /> or <span />
-          </div>
-          <Button variant="secondary" onClick={onDemo}>
-            Explore local demo <ArrowUpRight size={16} />
-          </Button>
-          <p className="fine">
-            Demo data is stored on this browser only. It never writes to
-            Supabase.
-          </p>
         </div>
       </div>
     </div>
@@ -445,8 +428,7 @@ function App() {
       // Theme switching is still available for the current session.
     }
   }, [theme]);
-  const [demo, setDemo] = useState(false),
-    [profile, setProfile] = useState<Row | null>(null),
+  const [profile, setProfile] = useState<Row | null>(null),
     [db, setDb] = useState<DB>(empty),
     [page, setPage] = useState<string>("Overview"),
     [busy, setBusy] = useState(false),
@@ -484,7 +466,6 @@ function App() {
       const dataAll = await allData();
       setDb(dataAll);
       setProfile(data);
-      setDemo(false);
     } catch (e: any) {
       setError(e.message);
     } finally {
@@ -506,7 +487,6 @@ function App() {
       if (event === "SIGNED_OUT") {
         setProfile(null);
         setDb(empty());
-        setDemo(false);
       }
     });
     return () => {
@@ -525,17 +505,9 @@ function App() {
     else if (data.user) await loadLive(data.user.id);
     setBusy(false);
   }
-  function enterDemo() {
-    setError("");
-    setDb(getDemo());
-    setDemo(true);
-    setProfile(demoProfile);
-    setPage("Overview");
-  }
   async function signOut() {
-    if (!demo && supabase) await supabase.auth.signOut();
+    if (supabase) await supabase.auth.signOut();
     setProfile(null);
-    setDemo(false);
     setError("");
     setDb(empty());
   }
@@ -555,17 +527,14 @@ function App() {
     setBusy(true);
     setError("");
     try {
-      if (demo) setDb(await demoRpc(db, fn, p));
-      else {
-        const { error } = await supabase!.rpc(fn, p);
-        if (error) throw Error(error.message);
-        try {
-          setDb(await allData());
-        } catch (e: any) {
-          setToast("Saved, but refresh failed: " + e.message);
-          setModal(null);
-          return;
-        }
+      const { error } = await supabase!.rpc(fn, p);
+      if (error) throw Error(error.message);
+      try {
+        setDb(await allData());
+      } catch (e: any) {
+        setToast("Saved, but refresh failed: " + e.message);
+        setModal(null);
+        return;
       }
       setModal(null);
       setToast(msg);
@@ -782,7 +751,6 @@ function App() {
   if (!profile)
     return (
       <Login
-        onDemo={enterDemo}
         onLogin={login}
         error={error}
         busy={busy}
@@ -927,21 +895,10 @@ function App() {
             ))}
         </nav>
         <div className="sidebar-bottom">
-          <span className={"connection " + (demo ? "demo" : "live")}>
+          <span className="connection live">
             <i />
-            {demo ? "Local demo" : "Supabase connected"}
+            Supabase connected
           </span>
-          {demo && (
-            <button
-              className="subtle"
-              onClick={() => {
-                if (confirm("Reset all local demo changes?"))
-                  setDb(resetDemo());
-              }}
-            >
-              <RefreshCw size={15} /> Reset demo
-            </button>
-          )}
           <div className="profile">
             <div className="avatar">
               {profile.full_name.slice(0, 1).toUpperCase()}
@@ -987,7 +944,7 @@ function App() {
               aria-label="Refresh"
               onClick={async () => {
                 try {
-                  setDb(demo ? getDemo() : await allData());
+                  setDb(await allData());
                   setToast("Workspace refreshed");
                 } catch (e: any) {
                   setToast(e.message);
@@ -998,15 +955,6 @@ function App() {
             </button>
           </div>
         </div>
-        {demo && (
-          <div className="demo-bar">
-            You're exploring local sample data.{" "}
-            <span>No changes are sent to Supabase.</span>
-            <button onClick={signOut}>
-              Back to login <ArrowRight size={14} />
-            </button>
-          </div>
-        )}
         <div className="content">
           <header className="page-header">
             <div>
