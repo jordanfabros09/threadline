@@ -31,6 +31,8 @@ import {
   X,
   Eye,
   EyeOff,
+  Moon,
+  Sun,
   Layers,
   History,
   CheckCircle2,
@@ -278,20 +280,65 @@ function downloadCsv(name: string, rows: (string | number)[][]) {
   a.click();
   URL.revokeObjectURL(url);
 }
+type Theme = "light" | "dark";
+
+function readTheme(): Theme {
+  try {
+    const saved = localStorage.getItem("threadline-theme");
+    if (saved === "light" || saved === "dark") return saved;
+  } catch {
+    // The theme still works if browser storage is unavailable.
+  }
+  return typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light";
+}
+
+function ThemeToggle({
+  theme,
+  onToggle,
+}: {
+  theme: Theme;
+  onToggle: () => void;
+}) {
+  const dark = theme === "dark";
+  return (
+    <button
+      type="button"
+      className="theme-toggle"
+      aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+      title={dark ? "Switch to light mode" : "Switch to dark mode"}
+      aria-pressed={dark}
+      onClick={onToggle}
+    >
+      {dark ? <Sun size={17} /> : <Moon size={17} />}
+      <span>{dark ? "Light mode" : "Dark mode"}</span>
+    </button>
+  );
+}
+
 function Login({
   onDemo,
   onLogin,
   error,
   busy,
+  theme,
+  onToggleTheme,
 }: {
   onDemo: () => void;
   onLogin: (email: string, pw: string) => void;
   error: string;
   busy: boolean;
+  theme: Theme;
+  onToggleTheme: () => void;
 }) {
   const [show, setShow] = useState(false);
   return (
     <div className="login">
+      <div className="login-theme">
+        <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+      </div>
       <div className="login-art">
         <div className="logo">
           <div className="mark">
@@ -302,10 +349,9 @@ function Login({
         <div className="login-pattern" />
         <div className="login-copy">
           <div className="eyebrow">CLOTHING OPERATIONS</div>
-          <h1>
-            In stock.
-            <br />
-            In sync.
+          <h1 aria-label="In stock. In sync.">
+            <span className="kinetic-line"><span>In stock.</span></span>
+            <span className="kinetic-line"><span>In sync.</span></span>
           </h1>
           <p>Manage the flow of every garment — from supplier to sale.</p>
         </div>
@@ -329,6 +375,7 @@ function Login({
                 name="email"
                 required
                 placeholder="you@company.com"
+                autoComplete="email"
                 disabled={!supabase}
               />
             </Field>
@@ -339,14 +386,19 @@ function Login({
                   name="password"
                   required
                   placeholder="Your password"
+                  autoComplete="current-password"
                   disabled={!supabase}
                 />
                 <button
                   type="button"
-                  onClick={() => setShow(!show)}
-                  aria-label="Toggle password visibility"
+                  className="password-toggle"
+                  onClick={() => setShow((value) => !value)}
+                  aria-label={show ? "Hide password" : "Show password"}
+                  title={show ? "Hide password" : "Show password"}
+                  aria-pressed={show}
+                  disabled={!supabase}
                 >
-                  {show ? <EyeOff /> : <Eye />}
+                  {show ? <EyeOff size={20} /> : <Eye size={20} />}
                 </button>
               </div>
             </Field>
@@ -378,6 +430,21 @@ function Login({
 }
 type Modal = { kind: string; row?: Row };
 function App() {
+  const [theme, setTheme] = useState<Theme>(readTheme);
+  function toggleTheme() {
+    setTheme((value) => value === "light" ? "dark" : "light");
+  }
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute(
+      "content", theme === "dark" ? "#0d0d0d" : "#ffffff",
+    );
+    try {
+      localStorage.setItem("threadline-theme", theme);
+    } catch {
+      // Theme switching is still available for the current session.
+    }
+  }, [theme]);
   const [demo, setDemo] = useState(false),
     [profile, setProfile] = useState<Row | null>(null),
     [db, setDb] = useState<DB>(empty),
@@ -585,17 +652,17 @@ function App() {
     {
       name: "In stock",
       value: active.filter((v) => stockState(v) === "In stock").length,
-      color: "#54705e",
+      color: "var(--chart-1)",
     },
     {
       name: "Low stock",
       value: active.filter((v) => stockState(v) === "Low stock").length,
-      color: "#dba350",
+      color: "var(--chart-2)",
     },
     {
       name: "Out of stock",
       value: active.filter((v) => stockState(v) === "Out of stock").length,
-      color: "#d87567",
+      color: "var(--chart-3)",
     },
   ];
   const role = profile?.role || "";
@@ -714,7 +781,14 @@ function App() {
     );
   if (!profile)
     return (
-      <Login onDemo={enterDemo} onLogin={login} error={error} busy={busy} />
+      <Login
+        onDemo={enterDemo}
+        onLogin={login}
+        error={error}
+        busy={busy}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+      />
     );
   const title: Record<string, string> = {
     Overview: "Overview",
@@ -899,6 +973,7 @@ function App() {
             Workspace <span className="crumb">/</span> <strong>{page}</strong>
           </span>
           <div className="top-actions">
+            <ThemeToggle theme={theme} onToggle={toggleTheme} />
             <span className="date-today">
               {new Date().toLocaleDateString("en-PH", {
                 weekday: "short",
@@ -935,7 +1010,7 @@ function App() {
         <div className="content">
           <header className="page-header">
             <div>
-              <h1>{title[page]}</h1>
+              <h1 key={page} className="kinetic-heading">{title[page]}</h1>
               <p>{sub[page]}</p>
             </div>
             <div className="page-actions">
@@ -1020,12 +1095,12 @@ function App() {
                           <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1">
                             <stop
                               offset="0%"
-                              stopColor="#709481"
+                              stopColor="var(--chart-1)"
                               stopOpacity={0.27}
                             />
                             <stop
                               offset="100%"
-                              stopColor="#709481"
+                              stopColor="var(--chart-1)"
                               stopOpacity={0}
                             />
                           </linearGradient>
@@ -1033,7 +1108,7 @@ function App() {
                         <CartesianGrid
                           strokeDasharray="4 4"
                           vertical={false}
-                          stroke="#e7e8e3"
+                          stroke="var(--line)"
                         />
                         <XAxis
                           dataKey="month"
@@ -1053,7 +1128,7 @@ function App() {
                         <Area
                           type="monotone"
                           dataKey="Revenue"
-                          stroke="#466f5b"
+                          stroke="var(--chart-1)"
                           strokeWidth={3}
                           fill="url(#fill)"
                         />
@@ -1639,13 +1714,13 @@ function App() {
                         .sort((a, b) => b.units - a.units)
                         .slice(0, 8)}
                     >
-                      <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+                      <CartesianGrid stroke="var(--line)" strokeDasharray="3 3" horizontal={false} />
                       <XAxis type="number" allowDecimals={false} />
                       <YAxis type="category" dataKey="name" width={90} />
                       <Tooltip />
                       <Bar
                         dataKey="units"
-                        fill="#54705e"
+                        fill="var(--chart-1)"
                         radius={[0, 5, 5, 0]}
                       />
                     </BarChart>
