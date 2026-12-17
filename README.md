@@ -2,7 +2,7 @@
 
 A from-scratch replacement for the previous PHP/MySQL application. React + TypeScript + Vite on the frontend; Supabase PostgreSQL, Supabase Auth, Row Level Security (RLS) and database RPC functions on the backend. No MySQL, PHP, phpMyAdmin, or XAMPP required. Currency is Philippine peso (PHP); date displays and report date filters use Asia/Manila.
 
-## Quick preview (no Supabase credentials needed)
+## Local development (Supabase credentials required)
 
 1. Install Node.js **22.12+** (or a current supported LTS) from https://nodejs.org.
 2. Extract this zip, then open the extracted `threadline` folder in VS Code.
@@ -14,7 +14,7 @@ A from-scratch replacement for the previous PHP/MySQL application. React + TypeS
    ```
 
 4. Open the local URL shown in the terminal (usually http://localhost:5173).
-5. Click **Explore local demo**. The demo has 12 SKUs, 104 sales, three suppliers and four sample purchase orders. It supports local edits, sales, receiving and stock movements. This clearly marked demo mode stores changes only in this browser's local storage; it is not a Supabase login or connected database. Use Reset demo to restore the sample data.
+5. Configure your Supabase project and administrator account following the steps below. All workspace access requires an authenticated, active staff account; there is no offline or anonymous workspace.
 
 ## Connect the real Supabase backend
 
@@ -44,7 +44,7 @@ A from-scratch replacement for the previous PHP/MySQL application. React + TypeS
 
 - Never use a service-role key, secret key or database password in a VITE_ environment variable. Publishable keys are intended for frontend use, but all real authorization is enforced by RLS and RPCs.
 - Restart the Vite development server after changing .env (Ctrl+C, then npm run dev).
-- Sign in using the administrator's email/password. You should now see “Supabase connected” instead of “Local demo.”
+- Sign in using the administrator's email/password. After successful sign-in, confirm the sidebar shows “Supabase connected.”
 
 ### 5. Create additional staff
 - Create the staff member's email/password account in Supabase Authentication. A trusted administrator should handle first passwords or invitations outside the app.
@@ -98,4 +98,4 @@ profiles (linked to auth.users), categories, products, product_variants, invento
 
 ### Repeat database smoke test (optional)
 For developers, run `npm install --no-save @electric-sql/pglite` followed by `node tests/database-smoke.mjs`. It creates an isolated in-memory PostgreSQL database and simulates the Auth plumbing; it never connects to or modifies your Supabase account. This is not an end-to-end test of the hosted Auth/Data API.
-- The compiled app also passed a simulated browser-DOM smoke test for the login screen, demo dashboard, all eight navigation modules and local stock adjustment. A full graphical browser inspection was unavailable in the build environment.
+- The frontend requires Supabase authentication and an active staff profile before showing the workspace. The optional SQL seed populates a configured database; it is not a separate login or offline mode.
