@@ -337,7 +337,7 @@ function Login({
           <div className="mark">
             <Layers size={23} />
           </div>
-          threadline<span>.</span>
+          FORM.
         </div>
         <div className="login-pattern" />
         <div className="login-copy">
@@ -868,12 +868,12 @@ function App() {
           <div className="mark">
             <Layers size={22} />
           </div>
-          threadline<span>.</span>
+          FORM.
         </div>
         <div className="workspace">
-          <div className="workspace-icon">T</div>
+          <div className="workspace-icon">F</div>
           <div>
-            <strong>Threadline Studio</strong>
+            <strong>FORM. Studio</strong>
             <small>Clothing operations</small>
           </div>
           <ChevronDown size={15} />
