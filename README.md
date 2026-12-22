@@ -1,11 +1,11 @@
-# Threadline — Clothing Inventory & Procurement Management System
+# FORM. — Clothing Inventory & Procurement Management System
 
 A from-scratch replacement for the previous PHP/MySQL application. React + TypeScript + Vite on the frontend; Supabase PostgreSQL, Supabase Auth, Row Level Security (RLS) and database RPC functions on the backend. No MySQL, PHP, phpMyAdmin, or XAMPP required. Currency is Philippine peso (PHP); date displays and report date filters use Asia/Manila.
 
 ## Local development (Supabase credentials required)
 
 1. Install Node.js **22.12+** (or a current supported LTS) from https://nodejs.org.
-2. Extract this zip, then open the extracted `threadline` folder in VS Code.
+2. Open the project folder in VS Code (the existing GitHub repository is still named `threadline`).
 3. Open a terminal in that folder and run:
 
    ```sh
@@ -48,7 +48,7 @@ A from-scratch replacement for the previous PHP/MySQL application. React + TypeS
 
 ### 5. Create additional staff
 - Create the staff member's email/password account in Supabase Authentication. A trusted administrator should handle first passwords or invitations outside the app.
-- In Threadline, sign in as Administrator, choose Staff → Link staff account, and enter the exact Auth email, full name, role and Active status.
+- In FORM., sign in as Administrator, choose Staff → Link staff account, and enter the exact Auth email, full name, role and Active status.
 - To change a role or deactivate access, edit the staff record. The database prevents an administrator from disabling or demoting their own account. Auth account creation/deletion and password resets are managed in Supabase, not in the frontend.
 - Staff with disabled/unassigned profiles cannot read business data or execute write functions.
 
